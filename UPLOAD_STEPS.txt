@@ -1,0 +1,18 @@
+GitHub 网页上传步骤（约 1 分钟）
+
+1. 打开 https://github.com/user-fujia/cifar10-git-practice
+2. 点 Add file -> Upload files
+3. 打开本目录 D:\机器学习作业\GitHub网页上传\ ，全选除 UPLOAD_STEPS.txt 外的 10 个文件，
+   一次性拖进上传区（或在 choose your files 里全选）。注意：这里全是单个文件，没有文件夹，
+   文件名全部为英文，避免中文名/文件夹在网页上传时失败。
+4. 底部点 Commit changes。
+5. 刷新仓库，点开 cifar10_fgsm.ipynb 确认能看到输出，点开 record_sheet.md 确认 4 张配图能显示。
+
+文件对应关系（内容完全一致，只是文件名改成 ASCII、配图不再放在文件夹里）：
+  record_sheet.md                <-> 记录单.md
+  fig1_before_after_eps8.png     <-> 配图/fig1_前后对照_图1_eps8.png
+  fig2_budget_curves.png         <-> 配图/fig2_四档预算曲线.png
+  fig3_random_vs_gradient.png    <-> 配图/fig3_随机符号与梯度符号对比.png
+  fig4_targeted_examples.png     <-> 配图/fig4_指定目标攻击示例.png
+
+QQ 作业仍然交原来的中文 ZIP（含 记录单.md 与 配图/ 目录），不用改。

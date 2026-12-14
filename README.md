@@ -1,18 +1,62 @@
-# CIFAR-10 分类器训练练习
+# 在 CIFAR-10 上学习对抗样本（第三次课实验项目）
 
-本练习使用 PyTorch Tutorials 的 Training a Classifier 笔记本，完成 CIFAR-10 数据集上的小型卷积神经网络训练与测试。
+- 班级：机器（科创）241班　姓名：付佳　学号：32415100048
+- 主 Notebook：`cifar10_fgsm.ipynb`（已保存执行输出，18 个单元、0 错误、内嵌 4 张配图）
+- 记录单：`记录单.md`　配图：`fig*.png`（4 张配图平铺在根目录，便于网页上传）　结构化结果：`results.json` / `results.csv`
 
-## 作业信息
+## 结果速览（全部为真实运行）
 
-- 班级：机器（科创）241班
-- 姓名：付佳
-- 学号：32415100048
+| 实验 | 结果 |
+|---|---|
+| 干净样本（测试图 0–999） | 860 / 1000 = 86.00% |
+| D5 输入梯度 | 图 1，原预测 ship，原损失 0.0482，梯度形状 (1,3,32,32) |
+| D6 单图 FGSM 8/255 | ship (CE 0.0482) → car (CE 4.0744)，实际最大改动 8.00/255 |
+| D7 四档预算准确率 | 86.00% → 39.00% → 15.60% → 3.90% |
+| D7 原判对中变错 | 0 → 470/860 → 704/860 → 821/860（误判率 95.47% @8/255） |
+| D8 随机符号 vs 梯度符号 | 725/1000 vs 39/1000 |
+| D10 指定目标 PGD（10 步） | 986/1000 = 98.60%；单步仅 22.80% |
+| D10 公平对比 | 无目标单步判错率 96.10%，指定目标单步 22.80%（低 73.30 个百分点） |
 
-## 仓库文件说明
+## 文件结构
 
-- `cifar10_tutorial.ipynb`：训练与检验分类器的 Notebook，已保存运行输出
-- `notes.md`：实验记录（输入张量形状、测试正确数、错例记录）
-- `LICENSE`：PyTorch Tutorials 的 BSD 3-Clause 许可证
-- `README.md`：本说明文件
+```
+cifar10_fgsm.ipynb       主笔记本（含全部输出）
+记录单.md                 实验记录单（前后对照图 + 两档计数 + 约束解释 + 更高要求）
+fig*.png（4 张配图，平铺在根目录）
+  fig1_前后对照_图1_eps8.png      原图 / FGSM 后 / 最大通道差值
+  fig2_四档预算曲线.png            准确率与误判率随预算变化
+  fig3_随机符号与梯度符号对比.png   D8 两种方向计数对比
+  fig4_指定目标攻击示例.png        十类 -> 下一类的攻击示例
+results.json              全部计数与概念回答（自动检测程序可直接读取）
+results.csv               四档预算计数表（UTF-8 BOM，Excel 可直接打开）
+cifar_net.pt              本组第一次课训练权重（86% 模型，复现用）
+requirements.txt          依赖版本
+提交说明.md                两套提交渠道的操作步骤
+```
 
-运行结果与关键代码见 `cifar10_tutorial.ipynb` 的执行输出。
+## 复现步骤
+
+1. 环境：Python 3.9.13 + `pip install -r requirements.txt`（Windows CPU 版可用清华源，torch 2.8.0 + torchvision 0.23.0 是最后支持 Python 3.9 的组合）。
+2. CIFAR-10 数据：优先读 `./data`，其次 `../cifar10-git-practice/data`，再回退到绝对路径；也可用环境变量 `CIFAR10_DATA` 指定。数据缺失时 `download=True` 会自动下载。
+3. 权重：优先 `./teacher_weights.pt`（若教师提供），否则 `./cifar_net.pt`；程序按 `state_dict` 键自动判别 LeNet 或本组 Net 架构，无需手动改代码。
+4. 在项目目录执行：
+   ```
+   jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 cifar10_fgsm.ipynb
+   ```
+   会重新生成 `results.json`、`results.csv` 和 `fig*.png`（4 张配图平铺在根目录，便于网页上传） 下 4 张图。
+
+## 自动测算说明
+
+`results.json` 按 D5/D6/D7/D8/D9/D10 分节存放全部计数，字段含 `扰动后判对数`、`总数`、`准确率`、`原判对数`、`原判对中变错数`、`误判率`、`攻击成功数`、`攻击成功率` 等；`results.csv` 为四档预算的扁平表。Notebook 的运行输出中同样以文本形式打印了每一项计数，便于直接核对。权重文件随包提供，可在相同随机种子（2026）下复现全部数字。
+
+## 与课件第 11 页提交要求对照
+
+| 要求 | 本项目 |
+|---|---|
+| GitHub 仓库：`cifar10_fgsm.ipynb` | ✅ 主 Notebook 同名，带完整执行输出 |
+| 推送笔记本、记录单和配图 | ✅ 三样齐备，另附结构化结果与权重 |
+| 打开仓库 Notebook 能看到输出 | ✅ 输出已保存（含 4 张内嵌图） |
+| QQ 交实验项目 ZIP，保留笔记本、记录单和配图 | ✅ 打包时全部保留 |
+| **压缩包排除 data/（含数据集压缩包与解包目录）** | ✅ 包内不存在 data/、*.tar.gz、*.zip 数据集 |
+
+数据目录、`.ipynb_checkpoints/` 与缓存文件均未进入交付包。
